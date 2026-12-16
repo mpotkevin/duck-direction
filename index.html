@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5bb8e6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="小鴨往哪游">
+<title>小鴨往哪游-職能治療師鄭凱文</title>
+<style>
+:root{
+  --ink:#1d3b4f; --ink2:#55758a; --sky:#eaf7fd; --line:#cfe7f3;
+  --blue:#1b7fc4; --yellow:#ffc928; --yellow-d:#e0a800;
+  --ok:#2fcf78; --bad:#ff5a5a;
+  --st:env(safe-area-inset-top); --sb:env(safe-area-inset-bottom);
+  --sl:env(safe-area-inset-left); --sr:env(safe-area-inset-right);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{
+  font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",system-ui,sans-serif;
+  background:var(--sky); color:var(--ink);
+  -webkit-tap-highlight-color:transparent; -webkit-text-size-adjust:100%;
+}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+svg{display:block}
+#app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.screen{display:none}
+.screen.active{display:flex;flex-direction:column;flex:1}
+footer{
+  text-align:center;font-size:13px;color:var(--ink2);
+  padding:6px 12px calc(6px + var(--sb));
+}
+footer a,.credit a{color:var(--blue);font-weight:700;text-decoration:none}
+footer a:hover{text-decoration:underline}
+body.playing{overflow:hidden;overscroll-behavior:none}
+body.playing footer{display:none}
+
+/* ---------- buttons ---------- */
+.btn{
+  border:none;border-radius:14px;min-height:48px;padding:0 18px;
+  font-size:17px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:transform .08s, box-shadow .08s, background .15s;
+}
+.btn:active{transform:translateY(3px)}
+.btn.primary{background:var(--yellow);box-shadow:0 4px 0 var(--yellow-d)}
+.btn.primary:active{box-shadow:0 1px 0 var(--yellow-d)}
+.btn.blue{background:var(--blue);color:#fff;box-shadow:0 4px 0 #11598c}
+.btn.blue:active{box-shadow:0 1px 0 #11598c}
+.btn.ghost{background:#fff;border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.btn.ghost:active{box-shadow:0 0 0 var(--line)}
+.ibtn{
+  width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:#fff;
+  display:grid;place-items:center;flex:none;box-shadow:0 3px 0 var(--line);
+  transition:transform .08s, box-shadow .08s, background .15s;
+}
+.ibtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.ibtn svg{width:22px;height:22px}
+.ibtn.on{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* ---------- segmented ---------- */
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{
+  min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);
+  background:#fff;font-size:16px;font-weight:600;transition:background .12s,color .12s,transform .08s;
+}
+.seg button:active{transform:scale(.96)}
+.seg button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* ---------- home ---------- */
+.home{
+  width:100%;max-width:1040px;margin:0 auto;
+  padding:calc(16px + var(--st)) calc(14px + var(--sr)) 8px calc(14px + var(--sl));
+  display:flex;flex-direction:column;gap:14px;flex:1;justify-content:center;
+}
+.hero{text-align:center}
+.hero h1{margin:0;font-size:clamp(28px,5.5vw,46px);letter-spacing:2px;line-height:1.15}
+.hero h1 span{color:#f0a400}
+.hero p{margin:4px 0 0;font-size:clamp(15px,2.4vw,18px);color:var(--ink2)}
+.levels{display:flex;flex-direction:column;gap:10px}
+.lv{
+  background:#fff;border-radius:20px;padding:10px;box-shadow:0 5px 0 var(--line);
+  display:flex;align-items:center;gap:12px;
+}
+.lv .pv{
+  width:96px;height:68px;flex:none;border-radius:14px;overflow:hidden;display:grid;place-items:center;
+  background:radial-gradient(circle at 25% 20%,rgba(255,255,255,.35),transparent 45%),linear-gradient(180deg,#8fdaf5,#47ace0);
+}
+.lv .pv svg{width:90%;height:90%}
+.lv .info{flex:1;min-width:0}
+.lv .tag{font-size:13px;font-weight:700;color:var(--blue)}
+.lv h2{margin:0;font-size:20px;line-height:1.3}
+.lv .sum{font-size:13px;color:var(--ink2);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lv .best{color:#b07c00;font-weight:700}
+.lv .play{
+  width:56px;height:56px;border-radius:50%;border:none;background:var(--yellow);box-shadow:0 4px 0 var(--yellow-d);
+  display:grid;place-items:center;flex:none;transition:transform .08s, box-shadow .08s;
+}
+.lv .play:active{transform:translateY(3px);box-shadow:0 1px 0 var(--yellow-d)}
+.lv .play svg{width:26px;height:26px;margin-left:3px}
+.bar{
+  display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+  background:#fff;border-radius:20px;padding:10px;box-shadow:0 5px 0 var(--line);
+}
+.bar{flex-wrap:nowrap}
+.bar .seg{flex-wrap:nowrap}
+.bar .seg button{min-height:44px;padding:0 12px;white-space:nowrap}
+@media (max-width:360px){.bar{gap:6px}.bar .seg button{padding:0 9px;font-size:15px}.bar .ibtn{width:40px;height:40px}}
+@media (min-width:760px){
+  .levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .lv{flex-direction:column;align-items:stretch;padding:12px;gap:10px}
+  .lv .pv{width:100%;height:auto;aspect-ratio:16/8}
+  .lv .row{display:flex;align-items:center;gap:10px}
+}
+@media (max-width:759px){ .lv .row{display:contents} }
+/* landscape phone */
+@media (orientation:landscape) and (max-height:500px){
+  .home{gap:8px;padding-top:calc(8px + var(--st))}
+  .hero h1{font-size:26px}
+  .hero p{display:none}
+  .levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .lv{flex-direction:column;align-items:stretch;padding:8px;gap:6px}
+  .lv .pv{width:100%;height:auto;aspect-ratio:16/7}
+  .lv .row{display:flex;align-items:center;gap:8px}
+  .lv h2{font-size:17px}
+  .lv .play{width:46px;height:46px}
+  .bar{padding:6px}
+}
+
+/* ---------- game (full screen river) ---------- */
+#scr-game{position:fixed;inset:0;z-index:5}
+.stage{
+  position:absolute;inset:0;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 18% 8%,rgba(255,255,255,.35),transparent 40%),
+    radial-gradient(ellipse at 85% 95%,rgba(255,255,255,.15),transparent 40%),
+    linear-gradient(180deg,#9be0f7 0%,#5bb8e6 50%,#3398d2 100%);
+  touch-action:none;user-select:none;-webkit-user-select:none;
+}
+.stage::before,.stage::after{
+  content:"";position:absolute;inset:-160px;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='80'%3E%3Cpath d='M0 40 Q20 30 40 40 T80 40 T120 40 T160 40' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M20 70 Q35 63 50 70' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-size:160px 80px;opacity:.3;animation:waves 16s linear infinite;
+}
+.stage::after{background-size:260px 130px;opacity:.15;animation-duration:26s;animation-direction:reverse}
+@keyframes waves{to{transform:translate(160px,0)}}
+.flock{position:absolute;left:0;top:0;transition:opacity .15s ease;will-change:transform}
+.duck{position:absolute;pointer-events:none}
+.duck::before{
+  content:"";position:absolute;left:8%;right:8%;top:18%;bottom:18%;border-radius:50%;
+  border:2px solid rgba(255,255,255,.55);animation:ripple 2.4s ease-out infinite;
+}
+@keyframes ripple{0%{transform:scale(.9);opacity:.8}100%{transform:scale(1.35);opacity:0}}
+.duck .bob{width:100%;height:100%;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4%) rotate(3deg)}}
+.duck svg{width:100%;height:100%;overflow:visible}
+.ring{position:absolute;border-radius:50%;pointer-events:none;border:4px dashed rgba(255,255,255,.95)}
+.ring.ok{border:6px solid var(--ok);box-shadow:0 0 0 6px rgba(47,207,120,.35);animation:pop .3s ease}
+.ring.bad{border:6px solid var(--bad);box-shadow:0 0 0 6px rgba(255,90,90,.35);animation:shake .35s ease}
+@keyframes pop{0%{transform:scale(.7)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ansArrow{position:absolute;pointer-events:none;animation:pop .3s ease}
+.ansArrow svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+.overlay{
+  position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;
+  font-size:clamp(90px,20vmin,170px);font-weight:900;color:#fff;text-shadow:0 6px 0 rgba(0,70,120,.35);
+}
+.overlay.big{animation:pop .5s ease}
+
+/* floating HUD */
+.glass{
+  background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  box-shadow:0 3px 10px rgba(0,60,100,.15);
+}
+.hud{
+  position:absolute;left:0;right:0;top:0;z-index:3;pointer-events:none;
+  display:flex;align-items:center;gap:8px;
+  padding:calc(8px + var(--st)) calc(10px + var(--sr)) 0 calc(10px + var(--sl));
+}
+.hud > *{pointer-events:auto}
+.hud .sp{flex:1}
+.hbtn{width:42px;height:42px;border-radius:50%;border:none;display:grid;place-items:center;transition:transform .08s}
+.hbtn:active{transform:scale(.9)}
+.hbtn svg{width:20px;height:20px}
+.chip{border-radius:999px;padding:0 14px;height:42px;display:flex;align-items:center;font-weight:800;font-size:17px;white-space:nowrap}
+.chip.warn{background:#ff6b6b;color:#fff}
+.timebar{position:absolute;left:0;right:0;top:0;height:6px;z-index:4;background:rgba(255,255,255,.35);display:none}
+.timebar.on{display:block}
+.timebar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffb400,#ffd84d)}
+.toast{
+  position:absolute;left:50%;top:calc(58px + var(--st));transform:translateX(-50%);z-index:3;
+  border-radius:999px;padding:8px 18px;font-weight:800;font-size:18px;white-space:nowrap;
+  pointer-events:none;opacity:0;transition:opacity .2s;
+}
+.toast.show{opacity:1}
+.controls{
+  position:absolute;left:0;right:0;bottom:0;z-index:3;
+  display:flex;justify-content:center;gap:12px;
+  padding:0 calc(10px + var(--sr)) calc(18px + var(--sb)) calc(10px + var(--sl));
+  pointer-events:none;
+}
+.controls > *{pointer-events:auto}
+.dbtn{
+  width:68px;height:68px;border-radius:50%;border:none;display:grid;place-items:center;
+  transition:transform .07s, background .12s;
+}
+.dbtn svg{width:34px;height:34px;color:var(--ink)}
+.dbtn.press,.dbtn:active{transform:scale(.88);background:#fff3c4}
+.lead{
+  min-width:120px;height:50px;border-radius:999px;border:none;padding:0 20px;
+  display:flex;align-items:center;justify-content:center;gap:6px;font-size:17px;font-weight:800;
+  background:var(--yellow);box-shadow:0 4px 0 var(--yellow-d),0 6px 16px rgba(0,60,100,.2);
+  transition:transform .08s, box-shadow .08s;
+}
+.lead:active{transform:translateY(3px);box-shadow:0 1px 0 var(--yellow-d)}
+.lead.next{background:var(--blue);color:#fff;box-shadow:0 4px 0 #11598c,0 6px 16px rgba(0,60,100,.2)}
+.lead svg{width:20px;height:20px}
+kbd{
+  font:600 12px/1 system-ui;border-radius:6px;padding:4px 6px;margin-left:4px;
+  background:rgba(0,0,0,.12);display:none;
+}
+@media (hover:hover) and (pointer:fine){ kbd{display:inline-block} }
+.credit{
+  position:absolute;left:0;right:0;bottom:calc(2px + var(--sb));z-index:3;text-align:center;
+  font-size:11px;color:rgba(255,255,255,.9);text-shadow:0 1px 2px rgba(0,50,90,.5);
+}
+.credit a{color:#fff}
+@media (orientation:landscape) and (max-height:500px){
+  .hbtn{width:38px;height:38px}
+  .chip{height:38px;font-size:15px;padding:0 12px}
+  .controls{padding-bottom:calc(10px + var(--sb));gap:10px}
+  .dbtn{width:54px;height:54px}
+  .dbtn svg{width:28px;height:28px}
+  .lead{height:44px;font-size:16px}
+  .credit{left:auto;right:calc(10px + var(--sr));text-align:right;bottom:calc(6px + var(--sb))}
+  .toast{top:calc(50px + var(--st));font-size:16px}
+}
+@media (min-width:600px){
+  .credit{left:auto;right:calc(14px + var(--sr));bottom:calc(10px + var(--sb));text-align:right;font-size:12px}
+}
+@media (min-width:900px) and (min-height:650px){
+  .dbtn{width:80px;height:80px}
+  .dbtn svg{width:38px;height:38px}
+}
+
+/* ---------- result ---------- */
+.result{
+  width:100%;max-width:600px;margin:0 auto;
+  padding:calc(16px + var(--st)) calc(14px + var(--sr)) 8px calc(14px + var(--sl));
+  display:flex;flex-direction:column;gap:12px;flex:1;justify-content:center;
+}
+.rcard{background:#fff;border-radius:24px;padding:18px 16px;box-shadow:0 6px 0 var(--line);text-align:center}
+.rcard h2{margin:0;font-size:26px}
+.stars{font-size:44px;letter-spacing:6px;margin:2px 0}
+.stars .off{filter:grayscale(1);opacity:.3}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.stat{background:var(--sky);border-radius:14px;padding:10px 6px}
+.stat b{display:block;font-size:24px}
+.stat span{font-size:13px;color:var(--ink2)}
+.stat.wide{grid-column:1/-1}
+.note{font-size:13px;color:var(--ink2);margin:8px 0 0;line-height:1.5}
+.ractions{display:flex;gap:10px}
+.ractions .btn{flex:1;padding:0 10px}
+@media (orientation:landscape) and (max-height:500px){
+  .result{max-width:820px;padding-top:calc(8px + var(--st))}
+  .rcard{display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:center;padding:12px}
+  .rcard .head{grid-row:span 2}
+  .stats{grid-template-columns:repeat(3,1fr);margin:0}
+  .stat.wide{grid-column:auto}
+  .stat b{font-size:19px}
+  .note{grid-column:2;margin:0;text-align:left}
+}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;background:rgba(10,40,60,.45);display:none;z-index:20;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.sheet{
+  background:#fff;border-radius:24px;width:100%;max-width:600px;max-height:88vh;max-height:88dvh;
+  display:flex;flex-direction:column;overflow:hidden;animation:up .22s ease;
+}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+@media (max-width:600px){
+  .modal{align-items:flex-end;padding:0}
+  .sheet{border-radius:24px 24px 0 0;max-height:92vh;max-height:92dvh}
+}
+.sheet header{padding:14px 16px 10px 20px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #e6f2f8}
+.sheet header h3{margin:0;font-size:20px;flex:1}
+.sheet .content{padding:4px 20px 14px;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.sheet .foot{padding:10px 20px calc(10px + var(--sb));display:flex;gap:10px;border-top:1px solid #e6f2f8}
+.sheet .foot .btn{flex:1}
+.field{padding:10px 0;border-bottom:1px dashed #e0eef5}
+.field:last-child{border-bottom:none}
+.field .fl{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:16px;margin-bottom:8px}
+.field .fv{color:var(--blue);font-weight:800}
+input[type=range]{width:100%;height:36px;accent-color:var(--blue)}
+.howto p{font-size:16px;line-height:1.7;margin:8px 0}
+.howto .ex{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.howto .ex div{background:linear-gradient(180deg,#8fdaf5,#47ace0);border-radius:14px;padding:8px;text-align:center;color:#fff;font-weight:700;font-size:14px}
+.howto .ex svg{width:100%;height:60px}
+.howto table{border-collapse:collapse;width:100%;font-size:15px}
+.howto td{padding:6px 4px;border-bottom:1px solid #eef5f9}
+.howto td:first-child{white-space:nowrap;font-weight:700;width:1%;padding-right:12px}
+.pausebox{text-align:center;padding:22px 20px 6px}
+.pausebox h3{font-size:24px;margin:0}
+@media (orientation:landscape) and (max-height:500px){
+  .sheet{max-height:96dvh}
+  .modal{align-items:center;padding:6px}
+  .sheet{border-radius:20px}
+}
+.notice{
+  position:fixed;left:50%;bottom:calc(90px + var(--sb));transform:translateX(-50%);z-index:30;max-width:calc(100% - 24px);
+  border-radius:16px;padding:10px 18px;font-weight:700;font-size:16px;text-align:center;
+  pointer-events:none;opacity:0;transition:opacity .25s;
+}
+.notice.show{opacity:1}
+@media (prefers-reduced-motion:reduce){
+  .stage::before,.stage::after,.duck .bob,.duck::before{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ========== HOME ========== -->
+  <section class="screen active" id="scr-home">
+    <div class="home">
+      <div class="hero">
+        <h1>小鴨往<span>哪</span>游？</h1>
+        <p>只看<b>正中間</b>那隻小鴨，牠的頭朝哪邊？</p>
+      </div>
+      <div class="levels" id="levels"></div>
+      <div class="bar">
+        <div class="seg" id="g-mode" role="group" aria-label="作答模式"></div>
+        <button class="ibtn" id="h-sound" aria-label="音效"></button>
+        <button class="ibtn" id="h-fs" aria-label="全螢幕"></button>
+        <button class="ibtn" id="h-help" aria-label="玩法說明">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.5a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.6v.5"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== GAME ========== -->
+  <section class="screen" id="scr-game">
+    <div class="stage" id="stage">
+      <div class="flock" id="flock"></div>
+      <div class="overlay" id="overlay"></div>
+    </div>
+    <div class="timebar" id="timebar"><i id="timefill"></i></div>
+    <div class="hud">
+      <button class="hbtn glass" id="btn-pause" aria-label="暫停（Esc）">
+        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <span class="chip glass" id="g-prog">1 / 10</span>
+      <span class="chip warn" id="g-rev" hidden>反方向</span>
+      <span class="sp"></span>
+      <button class="hbtn glass" id="g-fs" aria-label="全螢幕（F）"></button>
+    </div>
+    <div class="toast glass" id="toast"></div>
+    <div class="controls" id="controls"></div>
+    <div class="credit">設計：<a href="https://www.facebook.com/mpotkevin" target="_blank" rel="noopener">職能治療師 - 鄭凱文</a></div>
+  </section>
+
+  <!-- ========== RESULT ========== -->
+  <section class="screen" id="scr-result">
+    <div class="result">
+      <div class="rcard" id="rcard"></div>
+      <div class="ractions">
+        <button class="btn ghost" id="r-home">首頁</button>
+        <button class="btn blue" id="r-again">再玩</button>
+        <button class="btn primary" id="r-next">下一關</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>設計：<a href="https://www.facebook.com/mpotkevin" target="_blank" rel="noopener">職能治療師 - 鄭凱文</a></footer>
+</div>
+
+<div class="notice glass" id="notice" role="status" aria-live="polite"></div>
+
+<!-- settings -->
+<div class="modal" id="m-settings" role="dialog" aria-modal="true" aria-labelledby="set-title">
+  <div class="sheet">
+    <header><h3 id="set-title">調整參數</h3>
+      <button class="ibtn" data-close aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="content" id="set-content"></div>
+    <div class="foot">
+      <button class="btn ghost" id="set-reset">恢復預設</button>
+      <button class="btn primary" id="set-done">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- how-to -->
+<div class="modal" id="m-howto" role="dialog" aria-modal="true" aria-labelledby="how-title">
+  <div class="sheet">
+    <header><h3 id="how-title">玩法說明</h3>
+      <button class="ibtn" data-close aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="content howto" id="how-content"></div>
+    <div class="foot"><button class="btn primary" data-close>知道了</button></div>
+  </div>
+</div>
+
+<!-- pause -->
+<div class="modal" id="m-pause" role="dialog" aria-modal="true">
+  <div class="sheet" style="max-width:420px">
+    <div class="pausebox"><h3>暫停中</h3></div>
+    <div class="foot">
+      <button class="btn ghost" id="p-home">回首頁</button>
+      <button class="btn primary" id="p-resume">繼續</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ================= data ================= */
+const DEFAULTS = [
+  {tag:'第一關', name:'小鴨出游',   count:3, dirs:2, incong:30, formation:'row',    speed:0, limit:0, color:'yellow', hint:true,  rule:'normal', questions:10},
+  {tag:'第二關', name:'鴨群漂流',   count:5, dirs:4, incong:50, formation:'plus',   speed:1, limit:6, color:'yellow', hint:false, rule:'normal', questions:15},
+  {tag:'第三關', name:'鴨子大亂流', count:7, dirs:4, incong:70, formation:'random', speed:2, limit:4, color:'mixed',  hint:false, rule:'normal', questions:20},
+];
+const FIELDS = [
+  {key:'count', label:'小鴨數量', type:'seg', opts:[[3,'3 隻'],[5,'5 隻'],[7,'7 隻'],[9,'9 隻']]},
+  {key:'dirs', label:'方向', type:'seg', opts:[[2,'左右'],[4,'上下左右']]},
+  {key:'incong', label:'不一致比例', type:'range', min:0, max:100, step:10, fmt:v=>v+'%'},
+  {key:'formation', label:'隊形', type:'seg', opts:[['row','一排'],['column','直排'],['plus','十字'],['v','V 字'],['random','隨機']]},
+  {key:'speed', label:'漂流速度', type:'seg', opts:[[0,'靜止'],[1,'慢'],[2,'中'],[3,'快']]},
+  {key:'limit', label:'每題限時', type:'seg', opts:[[0,'不限'],[3,'3 秒'],[4,'4 秒'],[6,'6 秒'],[8,'8 秒'],[10,'10 秒']]},
+  {key:'color', label:'小鴨顏色', type:'seg', opts:[['yellow','經典黃'],['pink','粉紅'],['blue','天藍'],['mixed','繽紛']]},
+  {key:'hint', label:'中間提示圈', type:'seg', opts:[[true,'開'],[false,'關']]},
+  {key:'rule', label:'規則', type:'seg', opts:[['normal','照方向'],['reverse','反方向']]},
+  {key:'questions', label:'題數', type:'range', min:5, max:40, step:5, fmt:v=>v+' 題'},
+];
+const PAL = {
+  yellow:{body:'#FFD93D',shade:'#F5B300',line:'#B07E00'},
+  pink:  {body:'#FFAECD',shade:'#F27AA7',line:'#B2456D'},
+  blue:  {body:'#D2EEFF',shade:'#86C8F4',line:'#2A6CA1'},
+  green: {body:'#AEEA95',shade:'#6ACB52',line:'#3B8A2D'},
+  orange:{body:'#FFC584',shade:'#FF9B3F',line:'#C06614'},
+  purple:{body:'#DCC6FF',shade:'#AE8AF5',line:'#6A4AB3'},
+};
+const MIX = Object.keys(PAL);
+const ANGLE = {R:0, D:90, L:180, U:-90};
+const OPP = {L:'R', R:'L', U:'D', D:'U'};
+const DIRNAME = {L:'左', R:'右', U:'上', D:'下'};
+const SPEEDNAME = ['靜止','慢漂','中漂','快漂'];
+
+const IC = {
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.3"/><circle cx="10" cy="17" r="2.3"/></svg>',
+  sndOn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+  sndOff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
+  fsIn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  fsOut:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
+  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  next:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg>',
+};
+
+/* ================= storage ================= */
+const KEY = 'duckFlanker.v1';
+let S = {levels: DEFAULTS.map(d=>({...d})), mode:'self', sound:true, best:[null,null,null]};
+try {
+  const o = JSON.parse(localStorage.getItem(KEY)||'null');
+  if (o && Array.isArray(o.levels)) {
+    S.levels = DEFAULTS.map((d,i)=>({...d, ...(o.levels[i]||{}), tag:d.tag, name:d.name}));
+    if (o.mode) S.mode = o.mode;
+    if (typeof o.sound === 'boolean') S.sound = o.sound;
+    if (Array.isArray(o.best)) S.best = o.best;
+  }
+} catch(e) {}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const rnd = n => Math.floor(Math.random()*n);
+const pick = a => a[rnd(a.length)];
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function duckInner(p){
+  return `<ellipse cx="-2" cy="7" rx="38" ry="27" fill="rgba(10,60,100,.18)"/>
+<path d="M-28 -9 Q-46 -5 -45 0 Q-46 5 -28 9 Z" fill="${p.shade}" stroke="${p.line}" stroke-width="2.5" stroke-linejoin="round"/>
+<ellipse cx="-6" cy="0" rx="30" ry="23" fill="${p.body}" stroke="${p.line}" stroke-width="2.5"/>
+<path d="M-25 -13 Q-9 -22 6 -13 Q-9 -8 -25 -13 Z" fill="${p.shade}"/>
+<path d="M-25 13 Q-9 22 6 13 Q-9 8 -25 13 Z" fill="${p.shade}"/>
+<circle cx="18" cy="0" r="16" fill="${p.body}" stroke="${p.line}" stroke-width="2.5"/>
+<path d="M30 -7 Q47 -6 48 0 Q47 6 30 7 Q33 0 30 -7 Z" fill="#FF8A1F" stroke="#C85F08" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="23" cy="-7.5" r="3.6" fill="#1d1d1d"/><circle cx="24.2" cy="-8.7" r="1.2" fill="#fff"/>
+<circle cx="23" cy="7.5" r="3.6" fill="#1d1d1d"/><circle cx="24.2" cy="6.3" r="1.2" fill="#fff"/>
+<ellipse cx="11" cy="-6" rx="5" ry="3" fill="rgba(255,255,255,.6)"/>`;
+}
+const ARROW_PATH = 'M-30 -12 L6 -12 L6 -30 L40 0 L6 30 L6 12 L-30 12 Z';
+const arrowIcon = dir => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(${ANGLE[dir]}deg)"><path d="M4 12h15M13 5l7 7-7 7"/></svg>`;
+
+function formationOffsets(type, n, flip){
+  const m = (n-1)/2, out = [[0,0]];
+  if (type==='row')         for(let k=1;k<=m;k++) out.push([-k,0],[k,0]);
+  else if (type==='column') for(let k=1;k<=m;k++) out.push([0,-k],[0,k]);
+  else if (type==='plus'){
+    const arms=[[1,0],[-1,0],[0,1],[0,-1]], len=[0,0,0,0];
+    for(let j=0;j<n-1;j++){ const a=j%4; len[a]++; out.push([arms[a][0]*len[a], arms[a][1]*len[a]]); }
+  } else {
+    const s = flip ? -1 : 1;
+    for(let k=1;k<=m;k++) out.push([-k*0.92, s*k*0.82],[k*0.92, s*k*0.82]);
+  }
+  const xs=out.map(o=>o[0]), ys=out.map(o=>o[1]);
+  return {offs:out, minX:Math.min(...xs), maxX:Math.max(...xs), minY:Math.min(...ys), maxY:Math.max(...ys)};
+}
+
+function previewSVG(cfg){
+  const type = cfg.formation==='random' ? 'v' : cfg.formation;
+  const f = formationOffsets(type, cfg.count, false);
+  const tDir='R', fDir = cfg.incong>=50 ? (cfg.dirs===2?'L':'U') : 'R';
+  const w=f.maxX-f.minX+1, h=f.maxY-f.minY+1, U=100;
+  let g='';
+  f.offs.forEach((o,i)=>{
+    const p = cfg.color==='mixed' ? PAL[MIX[(i*2+1)%MIX.length]] : PAL[cfg.color];
+    const x=(o[0]-f.minX+.5)*U, y=(o[1]-f.minY+.5)*U;
+    g += `<g transform="translate(${x} ${y}) scale(.8) rotate(${ANGLE[i===0?tDir:fDir]})">${duckInner(p)}</g>`;
+    if(i===0 && cfg.hint) g += `<circle cx="${x}" cy="${y}" r="52" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="12 9"/>`;
+  });
+  return `<svg viewBox="-10 -10 ${w*U+20} ${h*U+20}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${g}</svg>`;
+}
+
+/* ================= sound ================= */
+let AC = null;
+function ac(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC && AC.state==='suspended') AC.resume(); return AC; }
+function tone(freqs, type='sine', dur=.12, gap=.09, vol=.18){
+  if(!S.sound) return; const c=ac(); if(!c) return;
+  freqs.forEach((f,i)=>{
+    const o=c.createOscillator(), g=c.createGain(), t=c.currentTime+i*gap;
+    o.type=type; o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.015); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+.02);
+  });
+}
+const sfx = {
+  ok:()=>tone([660,990],'sine',.16,.08,.2),
+  bad:()=>tone([220,180],'triangle',.2,.1,.18),
+  tick:()=>tone([520],'sine',.12,0,.15),
+  go:()=>tone([780],'sine',.22,0,.2),
+  win:()=>tone([523,659,784,1046],'sine',.22,.12,.18),
+};
+
+/* ================= fullscreen ================= */
+const root=document.documentElement;
+const fsSupported = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+const fsActive = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+function fsBlocked(){
+  notice(window.self!==window.top
+    ? '此預覽視窗不允許全螢幕，請下載檔案後用 Chrome／Edge 開啟'
+    : '瀏覽器擋下了全螢幕，可改按鍵盤 F11');
+}
+function toggleFS(){
+  if(!fsSupported) return;
+  try{
+    if(fsActive()){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); return; }
+    if(document.fullscreenEnabled===false && !document.webkitFullscreenEnabled){ fsBlocked(); return; }
+    const r=(root.requestFullscreen||root.webkitRequestFullscreen).call(root);
+    if(r && r.catch) r.catch(fsBlocked);
+    else setTimeout(()=>{ if(!fsActive()) fsBlocked(); },400);
+  }catch(e){ fsBlocked(); }
+}
+let noticeT;
+function notice(txt){
+  const n=$('#notice'); n.textContent=txt; n.classList.add('show');
+  clearTimeout(noticeT); noticeT=setTimeout(()=>n.classList.remove('show'),3500);
+}
+function syncFS(){
+  [$('#h-fs'),$('#g-fs')].forEach(b=>{
+    b.hidden=!fsSupported; b.innerHTML = fsActive()?IC.fsOut:IC.fsIn;
+    b.classList.toggle('on', b.id==='h-fs' && fsActive());
+  });
+}
+document.addEventListener('fullscreenchange',()=>{syncFS(); relayoutSoon();});
+document.addEventListener('webkitfullscreenchange',()=>{syncFS(); relayoutSoon();});
+$('#h-fs').onclick=toggleFS; $('#g-fs').onclick=toggleFS;
+
+/* ================= home ================= */
+function segInto(el, opts, cur, onPick){
+  el.innerHTML='';
+  opts.forEach(([v,l])=>{
+    const b=document.createElement('button'); b.type='button'; b.textContent=l;
+    b.classList.toggle('on', v===cur); b.setAttribute('aria-pressed', v===cur);
+    b.onclick=()=>{
+      [...el.children].forEach(c=>{c.classList.remove('on');c.setAttribute('aria-pressed','false')});
+      b.classList.add('on'); b.setAttribute('aria-pressed','true');
+      onPick(v);
+    };
+    el.appendChild(b);
+  });
+}
+function summary(c){
+  return `${c.count} 隻・${c.dirs===2?'左右':'四方向'}・${SPEEDNAME[c.speed]}・${c.limit?c.limit+' 秒':'不限時'}・${c.questions} 題${c.rule==='reverse'?'・<b style="color:#d63031">反方向</b>':''}`;
+}
+function renderLevels(){
+  const box=$('#levels'); box.innerHTML='';
+  S.levels.forEach((c,i)=>{
+    const best = S.best[i];
+    const el=document.createElement('div'); el.className='lv';
+    el.innerHTML = `<div class="pv">${previewSVG(c)}</div>
+      <div class="row">
+        <div class="info">
+          <div class="tag">${c.tag}${best!=null && S.mode==='self' ? ` <span class="best">・最佳 ${best}%</span>`:''}</div>
+          <h2>${c.name}</h2>
+          <div class="sum">${summary(c)}</div>
+        </div>
+        <button class="ibtn" data-set="${i}" aria-label="調整${c.tag}參數">${IC.gear}</button>
+        <button class="play" data-play="${i}" aria-label="開始${c.tag}">${IC.play}</button>
+      </div>`;
+    box.appendChild(el);
+  });
+  box.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{ ac(); startLevel(+b.dataset.play); });
+  box.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>openSettings(+b.dataset.set));
+}
+function renderHome(){
+  renderLevels();
+  segInto($('#g-mode'), [['self','自己作答'],['leader','帶領揭曉']], S.mode, v=>{S.mode=v;save();renderLevels();});
+  const sb=$('#h-sound'); sb.innerHTML=S.sound?IC.sndOn:IC.sndOff; sb.classList.toggle('on',S.sound);
+  syncFS();
+}
+$('#h-sound').onclick=()=>{ S.sound=!S.sound; save(); renderHome(); if(S.sound) sfx.ok(); };
+
+/* ================= modals ================= */
+let lastFocus=null;
+function openModal(id){ lastFocus=document.activeElement; const m=$(id); m.classList.add('open'); const f=m.querySelector('button'); f&&f.focus({preventScroll:true}); }
+function closeModal(id){ $(id).classList.remove('open'); if(lastFocus&&lastFocus.focus&&document.contains(lastFocus)) lastFocus.focus({preventScroll:true}); }
+document.querySelectorAll('.modal').forEach(m=>{
+  m.addEventListener('click',e=>{ if(e.target===m && m.id!=='m-pause') closeModal('#'+m.id); });
+  m.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeModal('#'+m.id));
+});
+
+let editIdx=0;
+function openSettings(i){
+  editIdx=i; const c=S.levels[i];
+  $('#set-title').textContent = `${c.tag}・${c.name}`;
+  const box=$('#set-content'); box.innerHTML='';
+  FIELDS.forEach(f=>{
+    const d=document.createElement('div'); d.className='field';
+    if(f.type==='seg'){
+      d.innerHTML=`<div class="fl"><span>${f.label}</span></div><div class="seg"></div>`;
+      segInto(d.querySelector('.seg'), f.opts, c[f.key], v=>{c[f.key]=v; save(); renderLevels();});
+    } else {
+      d.innerHTML=`<div class="fl"><span>${f.label}</span><span class="fv">${f.fmt(c[f.key])}</span></div>
+        <input type="range" min="${f.min}" max="${f.max}" step="${f.step}" value="${c[f.key]}" aria-label="${f.label}">`;
+      const r=d.querySelector('input'), fv=d.querySelector('.fv');
+      r.oninput=()=>{ c[f.key]=+r.value; fv.textContent=f.fmt(c[f.key]); save(); renderLevels(); };
+    }
+    box.appendChild(d);
+  });
+  openModal('#m-settings');
+}
+$('#set-reset').onclick=()=>{ S.levels[editIdx]={...DEFAULTS[editIdx]}; save(); renderLevels(); openSettings(editIdx); };
+$('#set-done').onclick=()=>closeModal('#m-settings');
+
+$('#h-help').onclick=()=>{
+  const ex = (t,f,cap)=>{
+    const g=[[-1,0],[0,0],[1,0]].map((o,i)=>`<g transform="translate(${(o[0]+1.5)*100} 50) scale(.8) rotate(${ANGLE[i===1?t:f]})">${duckInner(PAL.yellow)}</g>`).join('');
+    return `<div><svg viewBox="0 0 300 100">${g}</svg>${cap}</div>`;
+  };
+  $('#how-content').innerHTML = `
+    <p>只看<b>正中間</b>那隻小鴨，牠的<b>頭朝哪邊</b>就按哪邊。旁邊的小鴨是來搗蛋的！</p>
+    <div class="ex">${ex('R','R','中間朝右 → 右')}${ex('R','L','中間朝右 → 還是右')}</div>
+    <p><b>作答</b>：點方向鍵，或在水面上往該方向滑一下。</p>
+    <p><b>帶領者揭曉</b>：大家用手比方向，帶領者點「揭曉」，再點「下一題」。點一下水面也可以。</p>
+    <p><b>快捷鍵</b></p>
+    <table>
+      <tr><td>← ↑ ↓ →</td><td>作答（自己作答模式）</td></tr>
+      <tr><td>空白鍵／Enter</td><td>揭曉答案 → 下一題（帶領者模式）</td></tr>
+      <tr><td>簡報翻頁器</td><td>下一頁鍵同樣是揭曉 → 下一題</td></tr>
+      <tr><td>F</td><td>全螢幕開／關</td></tr>
+      <tr><td>Esc／P</td><td>暫停</td></tr>
+    </table>
+    <p style="font-size:14px;color:var(--ink2)">iPhone 不支援網頁全螢幕：在 Safari 按「分享 → 加入主畫面」，從主畫面開啟就會是全螢幕。</p>`;
+  openModal('#m-howto');
+};
+
+/* ================= game ================= */
+const stage=$('#stage'), flockEl=$('#flock'), overlay=$('#overlay'), toast=$('#toast'), controls=$('#controls');
+let G=null;
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id===id));
+  document.body.classList.toggle('playing', id==='scr-game');
+  window.scrollTo(0,0);
+}
+
+function makeTrials(c){
+  const N=c.questions, nI=Math.round(N*c.incong/100);
+  const flags=shuffle(Array.from({length:N},(_,i)=>i<nI));
+  const dirs = c.dirs===2 ? ['L','R'] : ['L','R','U','D'];
+  let prev=null;
+  return flags.map(inc=>{
+    let t=pick(dirs); if(t===prev && Math.random()<.5) t=pick(dirs); prev=t;
+    const f = inc ? pick(dirs.filter(d=>d!==t)) : t;
+    const formation = c.formation==='random' ? pick(['row','column','plus','v']) : c.formation;
+    const colors = Array.from({length:c.count},()=> c.color==='mixed' ? pick(MIX) : c.color);
+    return {target:t, flank:f, congruent:!inc, formation, flip:Math.random()<.5, colors,
+            answer: c.rule==='reverse' ? OPP[t] : t};
+  });
+}
+
+function startLevel(i){
+  const c={...S.levels[i]};
+  G={idx:i, cfg:c, leader:S.mode==='leader', trials:makeTrials(c), i:-1, res:[], phase:'count',
+     t0:0, paused:false, pauseAt:0, nextAt:0, nextFn:null, fx:0, fy:0, vx:0, vy:0, fw:0, fh:0,
+     size:0, layout:null, last:performance.now(), raf:0, countN:3, revealed:false};
+  $('#g-rev').hidden = c.rule!=='reverse';
+  $('#timebar').classList.toggle('on', !G.leader && c.limit>0);
+  $('#timefill').style.width='100%';
+  flockEl.innerHTML=''; flockEl.style.opacity=0;
+  show('scr-game');
+  buildControls();
+  updateHud();
+  syncFS();
+  G.raf=requestAnimationFrame(loop);
+  countdown();
+}
+
+function countdown(){
+  G.phase='count';
+  const step=()=>{
+    if(G.countN>0){ overlay.textContent=G.countN; overlay.classList.remove('big'); void overlay.offsetWidth; overlay.classList.add('big'); sfx.tick(); G.countN--; schedule(800, step); }
+    else { overlay.textContent=''; sfx.go(); nextTrial(); }
+  };
+  step();
+}
+function schedule(ms, fn){ G.nextAt=performance.now()+ms; G.nextFn=fn; }
+
+function buildControls(){
+  controls.innerHTML='';
+  if(G.leader){
+    const b=document.createElement('button'); b.className='lead'; b.id='lead-btn';
+    b.addEventListener('click', leaderPress);
+    controls.appendChild(b); setLeadBtn(false);
+    return;
+  }
+  const dirs = G.cfg.dirs===2 ? ['L','R'] : ['L','U','D','R'];
+  dirs.forEach(d=>{
+    const b=document.createElement('button'); b.className='dbtn glass'; b.dataset.dir=d;
+    b.setAttribute('aria-label', DIRNAME[d]);
+    b.innerHTML = arrowIcon(d);
+    b.addEventListener('pointerdown', e=>{ e.preventDefault(); answer(d); });
+    b.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); answer(d);} });
+    controls.appendChild(b);
+  });
+}
+function setLeadBtn(revealed){
+  const b=$('#lead-btn'); if(!b) return;
+  const last = G && G.i===G.trials.length-1;
+  b.className = 'lead' + (revealed?' next':'');
+  b.innerHTML = revealed
+    ? `${IC.next}<span>${last?'結果':'下一題'}</span><kbd>Space</kbd>`
+    : `${IC.eye}<span>揭曉</span><kbd>Space</kbd>`;
+}
+function flashBtn(d){
+  const b=document.querySelector(`.dbtn[data-dir="${d}"]`);
+  if(b){ b.classList.add('press'); setTimeout(()=>b.classList.remove('press'),150); }
+}
+function updateHud(){
+  const N=G.trials.length, k=Math.min(Math.max(G.i,0)+1,N);
+  $('#g-prog').textContent = `${k} / ${N}`;
+}
+
+/* play area = screen minus floating HUD / buttons */
+function playArea(){
+  const W=stage.clientWidth, H=stage.clientHeight;
+  const hud=document.querySelector('.hud').getBoundingClientRect();
+  const ctl=controls.firstElementChild ? controls.firstElementChild.getBoundingClientRect() : {top:H};
+  const top=Math.min(H*.25, hud.bottom+6), bottom=Math.max(H*.7, ctl.top-6);
+  return {W, H, x0:6, x1:W-6, y0:top, y1:bottom};
+}
+
+function nextTrial(){
+  G.i++;
+  if(G.i>=G.trials.length){ finish(); return; }
+  updateHud();
+  const t=G.trials[G.i], c=G.cfg, A=playArea();
+  const aw=A.x1-A.x0, ah=A.y1-A.y0;
+  let form=t.formation;
+  if(c.formation==='random' && form==='row' && aw<ah*.8) form='column';
+  if(c.formation==='random' && form==='column' && ah<aw*.6) form='row';
+  G.layout=formationOffsets(form, c.count, t.flip); G.revealed=false;
+  flockEl.style.opacity=0;
+  let html='';
+  G.layout.offs.forEach((o,k)=>{
+    const p=PAL[t.colors[k]], a=ANGLE[k===0?t.target:t.flank];
+    html+=`<div class="duck" data-k="${k}"><div class="bob" style="animation-delay:${(-Math.random()*2.6).toFixed(2)}s"><svg viewBox="-50 -50 100 100"><g transform="rotate(${a})">${duckInner(p)}</g></svg></div></div>`;
+  });
+  html+=`<div class="ring" id="ring" style="${c.hint?'':'display:none'}"></div>`;
+  flockEl.innerHTML=html;
+  layoutFlock(true);
+  const sp=[0,.05,.09,.14][c.speed]*Math.min(aw,ah);
+  const ang=Math.random()*Math.PI*2; G.vx=Math.cos(ang)*sp; G.vy=Math.sin(ang)*sp;
+  if(G.leader) setLeadBtn(false);
+  requestAnimationFrame(()=>{ flockEl.style.opacity=1; });
+  G.phase='show';
+  G.t0=performance.now();
+  $('#timefill').style.width='100%';
+}
+
+function layoutFlock(center){
+  if(!G||!G.layout) return;
+  const f=G.layout, c=G.cfg, A=playArea(), aw=A.x1-A.x0, ah=A.y1-A.y0;
+  const wU=f.maxX-f.minX+1, hU=f.maxY-f.minY+1, gap=1.1, fit=c.speed>0?.8:.94;
+  const size=Math.max(30, Math.min(aw*fit/(wU*gap), ah*fit/(hU*gap), Math.min(aw,ah)*.34, 190));
+  const unit=size*gap; G.size=size;
+  G.fw=wU*unit; G.fh=hU*unit;
+  flockEl.style.width=G.fw+'px'; flockEl.style.height=G.fh+'px';
+  flockEl.querySelectorAll('.duck').forEach(d=>{
+    const o=f.offs[+d.dataset.k];
+    const cx=(o[0]-f.minX+.5)*unit, cy=(o[1]-f.minY+.5)*unit;
+    d.style.width=d.style.height=size+'px';
+    d.style.left=(cx-size/2)+'px'; d.style.top=(cy-size/2)+'px';
+  });
+  const tcx=(0-f.minX+.5)*unit, tcy=(0-f.minY+.5)*unit, rs=size*1.32;
+  G.tcx=tcx; G.tcy=tcy;
+  const ring=$('#ring'); if(ring){ ring.style.width=ring.style.height=rs+'px'; ring.style.left=(tcx-rs/2)+'px'; ring.style.top=(tcy-rs/2)+'px'; }
+  const arr=flockEl.querySelector('.ansArrow'); if(arr) placeArrow(arr);
+  if(center){ G.fx=A.x0+(aw-G.fw)/2; G.fy=A.y0+(ah-G.fh)/2; }
+  clampFlock(A);
+  flockEl.style.transform=`translate(${G.fx}px,${G.fy}px)`;
+}
+function clampFlock(A){
+  const mx=Math.max(A.x0, A.x1-G.fw), my=Math.max(A.y0, A.y1-G.fh);
+  G.fx=Math.min(Math.max(G.fx,A.x0),mx); G.fy=Math.min(Math.max(G.fy,A.y0),my);
+  return {mx,my};
+}
+function placeArrow(el){
+  const s=G.size*.95;
+  el.style.width=el.style.height=s+'px';
+  el.style.left=(G.tcx-s/2)+'px'; el.style.top=(G.tcy-s/2)+'px';
+}
+function showArrow(dir, color){
+  const el=document.createElement('div'); el.className='ansArrow';
+  el.innerHTML=`<svg viewBox="-50 -50 100 100"><path d="${ARROW_PATH}" transform="rotate(${ANGLE[dir]})" fill="${color}" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></svg>`;
+  flockEl.appendChild(el); placeArrow(el);
+}
+function showToast(txt){ toast.textContent=txt; toast.classList.add('show'); clearTimeout(showToast.t); showToast.t=setTimeout(()=>toast.classList.remove('show'),1000); }
+
+function answer(dir){
+  if(!G||G.leader||G.phase!=='show'||G.paused) return;
+  if(G.cfg.dirs===2 && (dir==='U'||dir==='D')) return;
+  flashBtn(dir);
+  const t=G.trials[G.i], rt=Math.max(0,performance.now()-G.t0), ok=dir===t.answer;
+  G.res.push({congruent:t.congruent, rt, correct:ok, timeout:false});
+  feedback(ok);
+}
+function timeout(){
+  const t=G.trials[G.i];
+  G.res.push({congruent:t.congruent, rt:null, correct:false, timeout:true});
+  showToast('時間到！');
+  feedback(false);
+}
+function feedback(ok){
+  G.phase='feedback';
+  const t=G.trials[G.i], ring=$('#ring');
+  ring.style.display=''; ring.className='ring '+(ok?'ok':'bad');
+  if(ok) sfx.ok(); else { sfx.bad(); showArrow(t.answer,'#2fcf78'); }
+  schedule(ok?650:1400, fadeNext);
+}
+function fadeNext(){ flockEl.style.opacity=0; G.phase='fade'; schedule(220, nextTrial); }
+
+function leaderPress(){
+  if(!G||G.paused||G.phase!=='show') return;
+  if(!G.revealed){
+    G.revealed=true;
+    const t=G.trials[G.i], ring=$('#ring');
+    ring.style.display=''; ring.className='ring ok';
+    showArrow(t.answer,'#2fcf78'); sfx.ok();
+    showToast(G.cfg.rule==='reverse' ? `中間朝${DIRNAME[t.target]} → 按${DIRNAME[t.answer]}` : `答案：${DIRNAME[t.answer]}`);
+    G.res.push({congruent:t.congruent, rt:null, correct:true, timeout:false});
+    setLeadBtn(true);
+  } else fadeNext();
+}
+
+/* swipe / tap on water */
+let sw=null;
+stage.addEventListener('pointerdown',e=>{ sw={x:e.clientX,y:e.clientY,id:e.pointerId}; });
+stage.addEventListener('pointerup',e=>{
+  if(!sw||sw.id!==e.pointerId) return;
+  const dx=e.clientX-sw.x, dy=e.clientY-sw.y; sw=null;
+  if(!G) return;
+  if(Math.hypot(dx,dy)<30){ if(G.leader) leaderPress(); return; }
+  if(!G.leader) answer(Math.abs(dx)>Math.abs(dy) ? (dx>0?'R':'L') : (dy>0?'D':'U'));
+});
+stage.addEventListener('pointercancel',()=>{sw=null;});
+
+/* keyboard shortcuts */
+document.addEventListener('keydown',e=>{
+  const inGame = G && $('#scr-game').classList.contains('active');
+  if((e.key==='f'||e.key==='F') && !e.ctrlKey && !e.metaKey && !document.querySelector('.modal.open')){ e.preventDefault(); toggleFS(); return; }
+  if(!inGame) return;
+  if(document.querySelector('.modal.open:not(#m-pause)')) return;
+  const k=e.key;
+  if(k==='Escape'||k==='p'||k==='P'){ e.preventDefault(); G.paused?resume():pause(); return; }
+  if(G.paused){ if(k===' '||k==='Enter'){ e.preventDefault(); resume(); } return; }
+  const map={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D',a:'L',d:'R',w:'U',s:'D'};
+  if(G.leader){
+    if([' ','Enter','PageDown','ArrowRight','ArrowDown','n','N'].includes(k)){ e.preventDefault(); if(!e.repeat) leaderPress(); }
+  } else if(map[k]){ e.preventDefault(); if(!e.repeat) answer(map[k]); }
+});
+
+/* loop */
+function loop(now){
+  if(!G) return;
+  const dt=Math.min(.05,(now-G.last)/1000); G.last=now;
+  if(!G.paused){
+    if((G.phase==='show'||G.phase==='feedback'||G.phase==='fade') && (G.vx||G.vy)){
+      const A=playArea();
+      G.fx+=G.vx*dt; G.fy+=G.vy*dt;
+      const mx=Math.max(A.x0,A.x1-G.fw), my=Math.max(A.y0,A.y1-G.fh);
+      if(G.fx<A.x0){G.fx=A.x0;G.vx=Math.abs(G.vx);} if(G.fx>mx){G.fx=mx;G.vx=-Math.abs(G.vx);}
+      if(G.fy<A.y0){G.fy=A.y0;G.vy=Math.abs(G.vy);} if(G.fy>my){G.fy=my;G.vy=-Math.abs(G.vy);}
+      flockEl.style.transform=`translate(${G.fx}px,${G.fy}px)`;
+    }
+    if(G.phase==='show' && !G.leader && G.cfg.limit>0){
+      const el=Math.max(0,now-G.t0), L=G.cfg.limit*1000;
+      $('#timefill').style.width=Math.max(0,100-el/L*100)+'%';
+      if(el>=L) timeout();
+    }
+    if(G.nextAt && now>=G.nextAt){ const fn=G.nextFn; G.nextAt=0; G.nextFn=null; fn(); }
+  }
+  if(G) G.raf=requestAnimationFrame(loop);
+}
+
+function pause(){
+  if(!G||G.paused||G.phase==='done') return;
+  G.paused=true; G.pauseAt=performance.now(); openModal('#m-pause');
+}
+function resume(){
+  if(!G||!G.paused) return;
+  const d=performance.now()-G.pauseAt; G.t0+=d; if(G.nextAt) G.nextAt+=d;
+  G.paused=false; G.last=performance.now(); closeModal('#m-pause');
+}
+function quit(){ if(G){ cancelAnimationFrame(G.raf); G=null; } closeModal('#m-pause'); renderHome(); show('scr-home'); }
+$('#btn-pause').onclick=pause;
+$('#p-resume').onclick=resume;
+$('#p-home').onclick=quit;
+document.addEventListener('visibilitychange',()=>{ if(document.hidden && G && $('#scr-game').classList.contains('active')) pause(); });
+
+let rzT; function relayoutSoon(){ clearTimeout(rzT); rzT=setTimeout(()=>{ if(G) layoutFlock(false); },80); }
+window.addEventListener('resize',relayoutSoon);
+window.addEventListener('orientationchange',relayoutSoon);
+
+/* ================= result ================= */
+const avg=a=>a.length?Math.round(a.reduce((s,x)=>s+x,0)/a.length):null;
+function finish(){
+  G.phase='done'; cancelAnimationFrame(G.raf);
+  const r=G.res, N=r.length, c=G.cfg, idx=G.idx;
+  let html='';
+  if(G.leader){
+    const ci=r.filter(x=>x.congruent).length;
+    html=`<div class="head"><h2>${c.tag}完成！</h2><div class="stars">🦆🦆🦆</div></div>
+      <div class="stats"><div class="stat"><b>${N}</b><span>完成題數</span></div>
+      <div class="stat"><b>${ci} / ${N-ci}</b><span>一致 / 不一致</span></div></div>`;
+    sfx.win();
+  } else {
+    const ok=r.filter(x=>x.correct).length, acc=Math.round(ok/N*100);
+    const stars = acc>=90?3:acc>=70?2:1;
+    const rtAll=avg(r.filter(x=>x.correct).map(x=>x.rt));
+    const rtC=avg(r.filter(x=>x.correct&&x.congruent).map(x=>x.rt));
+    const rtI=avg(r.filter(x=>x.correct&&!x.congruent).map(x=>x.rt));
+    const to=r.filter(x=>x.timeout).length;
+    const eff=(rtC!=null&&rtI!=null)?(rtI-rtC):null;
+    const fmt=v=>v==null?'—':(v/1000).toFixed(2)+' 秒';
+    if(S.best[idx]==null || acc>S.best[idx]){ S.best[idx]=acc; save(); }
+    const msg = stars===3?'太厲害了！':stars===2?'做得很好！':'再試一次！';
+    html=`<div class="head"><h2>${msg}</h2>
+      <div class="stars">${[1,2,3].map(s=>`<span class="${s<=stars?'':'off'}">⭐</span>`).join('')}</div></div>
+      <div class="stats">
+        <div class="stat"><b>${acc}%</b><span>正確率 ${ok}/${N}</span></div>
+        <div class="stat"><b>${fmt(rtAll)}</b><span>平均反應</span></div>
+        <div class="stat"><b>${fmt(rtC)}</b><span>一致題</span></div>
+        <div class="stat"><b>${fmt(rtI)}</b><span>不一致題</span></div>
+        <div class="stat wide"><b>${eff==null?'—':(eff>0?'+':'')+eff+' 毫秒'}</b><span>干擾效應</span></div>
+      </div>
+      <p class="note">${to?`超時 ${to} 題。`:''}干擾效應＝不一致題 − 一致題的反應時間，愈小代表愈不受旁邊小鴨影響。</p>`;
+    stars>=2 ? sfx.win() : sfx.ok();
+  }
+  $('#rcard').innerHTML=html;
+  $('#r-next').style.display = idx<2 ? '' : 'none';
+  $('#r-again').onclick=()=>startLevel(idx);
+  $('#r-next').onclick=()=>startLevel(idx+1);
+  $('#r-home').onclick=()=>{ renderHome(); show('scr-home'); };
+  G=null;
+  show('scr-result');
+}
+
+renderHome();
+})();
+</script>
+</body>
+</html>
