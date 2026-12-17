@@ -405,15 +405,16 @@ input[type=range]{width:100%;height:36px;accent-color:var(--acc)}
 
 /* ================= data ================= */
 const DEFAULTS = [
-  {tag:'第一關', name:'小鴨出游',   count:3, dirs:2, incong:30, formation:'row',    speed:0, limit:0, color:'yellow', hint:true,  rule:'normal', questions:10},
-  {tag:'第二關', name:'鴨群漂流',   count:5, dirs:4, incong:50, formation:'plus',   speed:1, limit:6, color:'yellow', hint:false, rule:'normal', questions:15},
-  {tag:'第三關', name:'鴨子大亂流', count:7, dirs:4, incong:70, formation:'random', speed:2, limit:4, color:'mixed',  hint:false, rule:'normal', questions:20},
+  {tag:'第一關', name:'小鴨出游',   count:3, dirs:2, incong:30, flank:'same',  formation:'row',    speed:0, limit:0, color:'yellow', hint:false, rule:'normal', questions:10},
+  {tag:'第二關', name:'鴨群漂流',   count:5, dirs:4, incong:80, flank:'mixed', formation:'plus',   speed:1, limit:6, color:'yellow', hint:false, rule:'normal', questions:15},
+  {tag:'第三關', name:'鴨子大亂流', count:7, dirs:4, incong:100, flank:'mixed', formation:'random', speed:2, limit:4, color:'mixed',  hint:false, rule:'normal', questions:20},
 ];
 const STARS=[1,2,3];
 const FIELDS = [
   {key:'count', label:'小鴨數量', type:'seg', opts:[[3,'3 隻'],[5,'5 隻'],[7,'7 隻'],[9,'9 隻']]},
   {key:'dirs', label:'方向', type:'seg', opts:[[2,'左右'],[4,'上下左右']]},
   {key:'incong', label:'不一致比例', type:'range', min:0, max:100, step:10, fmt:v=>v+'%'},
+  {key:'flank', label:'旁邊方向（不一致題）', type:'seg', opts:[['same','全部一樣'],['mixed','混雜']]},
   {key:'formation', label:'隊形', type:'seg', opts:[['row','一排'],['column','直排'],['plus','十字'],['v','V 字'],['random','隨機']]},
   {key:'speed', label:'漂流速度', type:'seg', opts:[[0,'靜止'],[1,'慢'],[2,'中'],[3,'快']]},
   {key:'limit', label:'每題限時', type:'seg', opts:[[0,'不限'],[3,'3 秒'],[4,'4 秒'],[6,'6 秒'],[8,'8 秒'],[10,'10 秒']]},
@@ -448,7 +449,7 @@ const IC = {
 };
 
 /* ================= storage ================= */
-const KEY = 'duckFlanker.v1';
+const KEY = 'duckFlanker.v2';
 let S = {levels: DEFAULTS.map(d=>({...d})), mode:'self', sound:true, best:[null,null,null]};
 try {
   const o = JSON.parse(localStorage.getItem(KEY)||'null');
@@ -701,10 +702,26 @@ function makeTrials(c){
   return flags.map(inc=>{
     let t=pick(dirs); if(t===prev && Math.random()<.5) t=pick(dirs); prev=t;
     const f = inc ? pick(dirs.filter(d=>d!==t)) : t;
+    const flanks = (inc && c.flank==='mixed') ? mixedFlanks(t, c.count-1, dirs) : null;
     const formation = c.formation==='random' ? pick(['row','column','plus','v']) : c.formation;
     const colors = Array.from({length:c.count},()=> c.color==='mixed' ? pick(MIX) : c.color);
-    return {target:t, flank:f, congruent:!inc, formation, flip:Math.random()<.5, colors, answer: c.rule==='reverse' ? OPP[t] : t};
+    return {target:t, flank:f, flanks, congruent:!inc, formation, flip:Math.random()<.5, colors, answer: c.rule==='reverse' ? OPP[t] : t};
   });
+}
+/* 混雜：多數朝一個干擾方向，另有幾隻朝其他方向（可能和中間相同），中間不會是唯一不同的那隻 */
+function mixedFlanks(t, n, dirs){
+  const others=dirs.filter(d=>d!==t);
+  for(let tries=0;tries<100;tries++){
+    const x=pick(others);
+    const nT = n>=6 ? 1+rnd(2) : n>=4 ? rnd(2) : rnd(2);
+    const nX = Math.max(1, Math.min(n-nT, Math.round(n/2)+rnd(2)));
+    const restPool = others.filter(d=>d!==x);
+    const fl=[...Array(nT).fill(t), ...Array(nX).fill(x)];
+    while(fl.length<n) fl.push(restPool.length ? pick(restPool) : (Math.random()<.5?t:x));
+    shuffle(fl);
+    if(fl.some(d=>d!==t) && new Set(fl).size>=Math.min(2, dirs.length)) return fl;
+  }
+  return Array(n).fill(pick(others));
 }
 function formationOffsets(type, n, flip){
   const m=(n-1)/2, out=[[0,0]];
@@ -781,7 +798,7 @@ function nextTrial(){
   flockEl.style.opacity=0;
   let html='';
   G.layout.offs.forEach((o,k)=>{
-    const p=PAL[t.colors[k]], a=ANGLE[k===0?t.target:t.flank];
+    const p=PAL[t.colors[k]], a=ANGLE[k===0?t.target:(t.flanks?t.flanks[k-1]:t.flank)];
     html+=`<div class="duck" data-k="${k}"><div class="bob" style="animation-delay:${(-Math.random()*2.8).toFixed(2)}s"><svg viewBox="-50 -50 100 100"><g transform="rotate(${a})">${duckInner(p)}</g></svg></div></div>`;
   });
   html+=`<div class="ring" id="ring" style="${c.hint?'':'display:none'}"></div>`;
